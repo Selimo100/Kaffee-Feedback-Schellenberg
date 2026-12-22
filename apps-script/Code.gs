@@ -174,6 +174,15 @@ function dashboardAufbauen() {
   var d = datei.getSheetByName(BLATT_DASHBOARD) || datei.insertSheet(BLATT_DASHBOARD);
   var A = BLATT_ANTWORTEN;
 
+  /* Platz sicherstellen – ein zuvor zurechtgestutztes Blatt hat sonst zu
+     wenige Spalten oder Zeilen für das neue Layout. */
+  if (d.getMaxColumns() < 10) {
+    d.insertColumnsAfter(d.getMaxColumns(), 10 - d.getMaxColumns());
+  }
+  if (d.getMaxRows() < 60) {
+    d.insertRowsAfter(d.getMaxRows(), 60 - d.getMaxRows());
+  }
+
   /* Sauber aufräumen: Inhalte, Formate, Verbindungen und alte Diagramme. */
   d.clear();
   d.clearConditionalFormatRules();
