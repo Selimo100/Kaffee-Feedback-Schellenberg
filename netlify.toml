@@ -1,9 +1,9 @@
 # Netlify-Konfiguration für das Kaffee-Feedback-Tool.
-# Veröffentlicht wird nur der Unterordner kaffee-feedback/ – es gibt keinen
+# Das Repository-Verzeichnis ist zugleich die Website – es gibt keinen
 # Build-Schritt, die Dateien werden 1:1 ausgeliefert.
 
 [build]
-  publish = "kaffee-feedback"
+  publish = "."
   command = ""
 
 # ---------------------------------------------------------------- Headers
@@ -38,3 +38,9 @@
   for = "/assets/icons/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# Die Rohdateien des Apps-Scripts gehören nicht auf die Website.
+[[headers]]
+  for = "/apps-script/*"
+  [headers.values]
+    X-Robots-Tag = "noindex"

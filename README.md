@@ -29,7 +29,7 @@ Tablet beim Automaten  ──►  Google Apps Script  ──►  Google Sheet
 | `qr.html` | Aushang mit QR-Code erzeugen und drucken |
 | `apps-script/Code.gs` | Das Skript, das ins Google Sheet gehört |
 | `sw.js`, `manifest.webmanifest` | Offline-Fähigkeit und Homescreen-Symbol |
-| `../netlify.toml` | Netlify-Einstellungen (liegt im Projekt-Hauptordner) |
+| `netlify.toml` | Netlify-Einstellungen |
 
 ---
 
@@ -88,9 +88,11 @@ geraet: 'Kaffeeecke EG',
 Auf [app.netlify.com/drop](https://app.netlify.com/drop) den Ordner
 `kaffee-feedback` ins Browserfenster ziehen. Fertig, die URL erscheint sofort.
 
-**Variante B – aus dem Repository:**
-Projekt mit Netlify verbinden. Die Datei `netlify.toml` im Hauptordner ist schon
-fertig eingestellt (`publish = "kaffee-feedback"`, kein Build-Schritt).
+**Variante B – aus GitHub (empfohlen, weil jeder Push automatisch live geht):**
+Auf Netlify *Add new site → Import an existing project → GitHub* und das
+Repository `Kaffee-Feedback-Schellenberg` auswählen. Die Datei `netlify.toml`
+ist schon fertig eingestellt (`publish = "."`, kein Build-Schritt) – einfach
+alle Vorschläge bestätigen und **Deploy** klicken.
 
 Danach unter *Site configuration → Change site name* einen sprechenden Namen
 vergeben, z. B. `kaffee-feedback-schellenberg`.
@@ -195,4 +197,3 @@ werden.
   damit ein Nachsende-Versuch keine Doppelzeile erzeugt.
 * Der Versand nutzt `Content-Type: text/plain`, weil Apps Script keine
   CORS-Preflight-Anfragen beantwortet.
-# Kaffee-Feedback-Schellenberg
