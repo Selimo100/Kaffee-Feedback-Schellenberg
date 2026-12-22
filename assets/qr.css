@@ -1,0 +1,221 @@
+/* =========================================================================
+   Druckbarer Aushang mit QR-Code (qr.html)
+   ========================================================================= */
+
+.qr-body {
+  background: #e8e4d6;
+  min-height: 100dvh;
+}
+
+.qr-tool {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  gap: 32px;
+  align-items: start;
+  padding: 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* ------------------------------------------------------------ Bedienfeld */
+
+.qr-panel {
+  background: var(--paper);
+  border-radius: 22px;
+  padding: 28px;
+  position: sticky;
+  top: 32px;
+}
+
+.qr-panel h1 {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+
+.qr-panel__text {
+  margin: 0 0 24px;
+  color: var(--olive-mid);
+  font-size: .95rem;
+}
+
+.qr-field {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.qr-field span {
+  display: block;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--olive-mid);
+  margin-bottom: 6px;
+}
+
+.qr-field em {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--olive-soft);
+}
+
+.qr-field input {
+  width: 100%;
+  font: inherit;
+  font-size: .95rem;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--cream);
+  color: var(--olive);
+}
+
+.qr-field input:focus {
+  outline: 2px solid var(--olive);
+  outline-offset: 1px;
+}
+
+.qr-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.qr-panel__hint {
+  margin: 14px 0 0;
+  font-size: .8rem;
+  color: var(--olive-soft);
+}
+
+.qr-panel__hint:empty { display: none; }
+
+/* --------------------------------------------------------------- Aushang */
+
+.sheet-wrap {
+  display: flex;
+  justify-content: center;
+}
+
+.sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background: var(--paper);
+  color: var(--olive);
+  padding: 24mm 20mm 18mm;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(35, 37, 15, .18);
+  transform-origin: top center;
+}
+
+.sheet__logo {
+  width: 42mm;
+  height: auto;
+  margin-bottom: 14mm;
+}
+
+.sheet__title {
+  margin: 0;
+  font-size: 23mm;
+  line-height: 1.02;
+  font-weight: 800;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.sheet__sub {
+  margin: 7mm 0 0;
+  font-size: 5mm;
+  line-height: 1.45;
+  color: var(--olive-mid);
+  max-width: 150mm;
+  text-wrap: balance;
+}
+
+.sheet__faces {
+  display: flex;
+  gap: 6mm;
+  margin: 12mm 0;
+}
+
+.sheet__faces svg {
+  width: 22mm;
+  height: 22mm;
+}
+
+.sheet__qr {
+  display: flex;
+  align-items: center;
+  gap: 10mm;
+  padding: 8mm;
+  border: 1.2mm solid var(--olive);
+  border-radius: 6mm;
+  text-align: left;
+  margin-top: auto;
+}
+
+.sheet__code svg {
+  display: block;
+  width: 48mm;
+  height: 48mm;
+}
+
+.sheet__cta-title {
+  margin: 0 0 2mm;
+  font-size: 7mm;
+  font-weight: 800;
+  letter-spacing: -.025em;
+}
+
+.sheet__cta-text {
+  margin: 0;
+  font-size: 4.2mm;
+  line-height: 1.4;
+  color: var(--olive-mid);
+  max-width: 62mm;
+}
+
+.sheet__url {
+  margin: 4mm 0 0;
+  font-size: 3.4mm;
+  color: var(--olive-soft);
+  overflow-wrap: anywhere;
+}
+
+.sheet__foot {
+  margin: 10mm 0 0;
+  font-size: 3.6mm;
+  color: var(--olive-soft);
+}
+
+/* ------------------------------------------------- Kleine Bildschirme */
+
+@media (max-width: 1100px) {
+  .qr-tool {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+  .qr-panel { position: static; }
+  .sheet-wrap { overflow-x: auto; }
+}
+
+/* ----------------------------------------------------------- Drucken */
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  .qr-body { background: #fff; }
+  .qr-tool { display: block; padding: 0; max-width: none; }
+  .qr-panel { display: none; }
+  .sheet {
+    box-shadow: none;
+    width: 210mm;
+    height: 297mm;
+    page-break-after: avoid;
+  }
+}

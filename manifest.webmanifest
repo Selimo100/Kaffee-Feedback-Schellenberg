@@ -1,0 +1,19 @@
+{
+  "name": "Kaffee-Feedback · Schellenberg Textiles",
+  "short_name": "Kaffee-Feedback",
+  "description": "Feedback zum Test-Kaffeeautomaten: Geschmack und Funktionalität bewerten.",
+  "lang": "de-CH",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#f4f1e7",
+  "theme_color": "#35381c",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

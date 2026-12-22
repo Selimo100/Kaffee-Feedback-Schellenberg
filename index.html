@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Kaffee-Feedback · Schellenberg Textiles</title>
+<meta name="description" content="Feedback zum Test-Kaffeeautomaten: Geschmack und Funktionalität bewerten.">
+<meta name="theme-color" content="#35381C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kaffee-Feedback">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32">
+<link rel="icon" href="assets/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#frage">Zum Formular springen</a>
+
+<div class="app" id="app">
+
+  <header class="topbar">
+    <img class="topbar__logo" src="assets/logo.png" alt="Schellenberg Textiles" id="logo">
+    <div class="topbar__meta">
+      <span class="topbar__label">Teststellung Kaffeeautomat</span>
+      <span class="topbar__dates">18. – 25. Januar 2027</span>
+    </div>
+  </header>
+
+  <!-- ===================== SCHRITT 1 + 2: Bewertung ===================== -->
+  <main class="stage" id="stage">
+
+    <section class="screen screen--question is-active" id="frage" data-screen="frage" aria-live="polite">
+      <div class="question">
+        <p class="question__step"><span id="schritt-text">Frage 1 von 2</span></p>
+        <h1 class="question__title" id="frage-titel">Wie schmeckt dir der Kaffee?</h1>
+        <p class="question__hint" id="frage-hint">Tippe auf das Gesicht, das am besten passt.</p>
+      </div>
+
+      <div class="scale" id="scale" role="radiogroup" aria-labelledby="frage-titel">
+        <!-- Buttons werden von app.js eingesetzt -->
+      </div>
+
+      <div class="question__foot">
+        <button class="ghost-btn" id="zurueck" type="button" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Zurück
+        </button>
+        <div class="progress" aria-hidden="true">
+          <span class="progress__dot is-on" data-dot="1"></span>
+          <span class="progress__dot" data-dot="2"></span>
+        </div>
+        <span class="question__anon">Anonym &middot; keine Namen, keine Anmeldung</span>
+      </div>
+    </section>
+
+    <!-- ===================== DANKE ===================== -->
+    <section class="screen screen--thanks" data-screen="danke" aria-live="polite">
+      <div class="thanks">
+        <svg class="thanks__mark" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="thanks__ring" cx="60" cy="60" r="54" fill="none" stroke-width="5"/>
+          <path class="thanks__check" d="M37 62.5 52.5 78 84 44" fill="none" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h2 class="thanks__title">Danke für dein Feedback!</h2>
+        <p class="thanks__text" id="danke-text">Deine Bewertung ist gespeichert.</p>
+        <button class="primary-btn" id="nochmal" type="button">Weitere Bewertung abgeben</button>
+        <p class="thanks__countdown"><span id="countdown">5</span> Sekunden bis zum Neustart</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <span class="footer__hint" id="status-hinweis" hidden></span>
+  </footer>
+
+  <!-- Unsichtbarer Technik-Bereich: Logo 5× antippen -->
+  <div class="admin" id="admin" hidden>
+    <div class="admin__box" role="dialog" aria-label="Technik-Status">
+      <h3>Technik-Status</h3>
+      <dl class="admin__list">
+        <dt>Google-Endpunkt</dt><dd id="admin-endpoint">–</dd>
+        <dt>Gerät</dt><dd id="admin-geraet">–</dd>
+        <dt>Verbindung</dt><dd id="admin-online">–</dd>
+        <dt>Wartende Antworten</dt><dd id="admin-queue">0</dd>
+        <dt>Gesendet (dieses Gerät)</dt><dd id="admin-gesendet">0</dd>
+        <dt>Letzter Fehler</dt><dd id="admin-fehler">–</dd>
+      </dl>
+      <div class="admin__actions">
+        <button class="ghost-btn" id="admin-test" type="button">Testantwort senden</button>
+        <button class="ghost-btn" id="admin-flush" type="button">Warteschlange senden</button>
+        <button class="primary-btn" id="admin-close" type="button">Schliessen</button>
+      </div>
+      <p class="admin__note">Testantworten werden im Sheet in der Spalte «Quelle» als <code>test</code> markiert.</p>
+    </div>
+  </div>
+
+</div>
+
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,557 @@
+/* =========================================================================
+   Kaffee-Feedback · Schellenberg Textiles
+   Tablet-first Kiosk-Oberfläche
+   ========================================================================= */
+
+@font-face {
+  font-family: 'Figtree';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('fonts/figtree-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                 U+02DC, U+2000-206F, U+20AC, U+2122, U+2212, U+FEFF, U+FFFD;
+}
+
+:root {
+  --olive:        #35381c;
+  --olive-deep:   #23250f;
+  --olive-mid:    #5c6042;
+  --olive-soft:   #8a8d74;
+  --cream:        #f4f1e7;
+  --cream-deep:   #eae5d6;
+  --paper:        #ffffff;
+  --line:         rgba(53, 56, 28, .13);
+
+  --gut-sehr:     #3e9b4f;
+  --gut:          #86b93c;
+  --mittel:       #f0c22e;
+  --schlecht:     #ed8b2b;
+  --schlecht-sehr:#db4b3f;
+
+  --face-size:    clamp(76px, max(11vw, 9vh), 148px);
+  --radius:       20px;
+  --ease:         cubic-bezier(.22, .61, .36, 1);
+}
+
+* { box-sizing: border-box; }
+
+/* [hidden] muss auch gegen display:flex der Komponenten gewinnen. */
+[hidden] { display: none !important; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--cream);
+  color: var(--olive);
+  font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 17px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+/* Im Kiosk soll nichts verrutschen oder markiert werden. */
+body.kiosk {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+}
+.skip-link:focus {
+  left: 16px; top: 16px;
+  z-index: 50;
+  background: var(--olive);
+  color: var(--cream);
+  padding: 10px 16px;
+  border-radius: 8px;
+}
+
+/* ---------------------------------------------------------------- Gerüst */
+
+.app {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding:
+    max(18px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex: 0 0 auto;
+}
+
+.topbar__logo {
+  height: clamp(42px, 6vh, 58px);
+  width: auto;
+  display: block;
+}
+
+.topbar__meta {
+  display: flex;
+  flex-direction: column;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.topbar__label {
+  font-weight: 600;
+  font-size: clamp(.82rem, 1.5vw, .95rem);
+  letter-spacing: -.005em;
+}
+
+.topbar__dates {
+  font-size: clamp(.78rem, 1.4vw, .9rem);
+  color: var(--olive-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage {
+  flex: 1 1 auto;
+  position: relative;
+  display: grid;
+}
+
+.screen {
+  grid-area: 1 / 1;
+  position: relative;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(22px, 4vh, 48px);
+  padding: clamp(12px, 3vh, 32px) 0 clamp(56px, 8vh, 76px);
+  text-align: center;
+}
+
+.screen.is-active {
+  display: flex;
+  animation: screen-in .34s var(--ease) both;
+}
+
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------------------------------------------------------------- Frage */
+
+.question {
+  max-width: min(92vw, 880px);
+}
+
+.question__step {
+  margin: 0 0 10px;
+  font-size: clamp(.78rem, 1.5vw, .9rem);
+  font-weight: 600;
+  color: var(--olive-soft);
+}
+
+.question__title {
+  margin: 0;
+  font-size: clamp(1.8rem, 4.6vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -.028em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.question__hint {
+  margin: 14px 0 0;
+  font-size: clamp(.95rem, 1.8vw, 1.15rem);
+  color: var(--olive-mid);
+  text-wrap: balance;
+}
+
+/* ---------------------------------------------------------------- Skala */
+
+.scale {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: clamp(8px, 2.2vw, 28px);
+  width: 100%;
+}
+
+.scale.is-locked { pointer-events: none; }
+
+.rating {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 10px 6px 12px;
+  margin: 0;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  transition: transform .18s var(--ease), opacity .25s var(--ease);
+}
+
+.rating__face {
+  width: var(--face-size);
+  height: var(--face-size);
+  display: block;
+  filter: drop-shadow(0 6px 14px rgba(53, 56, 28, .14));
+  transition: transform .2s var(--ease), filter .2s var(--ease);
+}
+
+.rating__label {
+  font-size: clamp(.78rem, 1.6vw, 1.02rem);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: var(--olive-mid);
+  transition: color .2s var(--ease);
+}
+
+@media (hover: hover) {
+  .rating:hover .rating__face { transform: translateY(-5px) scale(1.04); }
+  .rating:hover .rating__label { color: var(--olive); }
+}
+
+.rating:active .rating__face { transform: scale(.93); }
+
+.rating:focus-visible {
+  outline: 3px solid var(--olive);
+  outline-offset: 2px;
+}
+
+/* Gewählte Antwort hervorheben, die übrigen zurücknehmen. */
+.scale.is-locked .rating { opacity: .22; }
+
+.scale.is-locked .rating.is-chosen {
+  opacity: 1;
+  animation: pick .42s var(--ease);
+}
+
+.scale.is-locked .rating.is-chosen .rating__label { color: var(--olive); }
+
+@keyframes pick {
+  0%   { transform: scale(.92); }
+  45%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* ------------------------------------------------------------ Fusszeile */
+
+.question__foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.question__foot .ghost-btn {
+  grid-column: 1;
+  justify-self: start;
+}
+
+.progress {
+  grid-column: 2;
+  display: flex;
+  gap: 8px;
+  justify-self: center;
+}
+
+.question__anon {
+  grid-column: 3;
+  justify-self: end;
+  font-size: .82rem;
+  color: var(--olive-soft);
+}
+
+.progress__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cream-deep);
+  border: 1px solid var(--line);
+  transition: background .25s var(--ease), transform .25s var(--ease);
+}
+
+.progress__dot.is-on {
+  background: var(--olive);
+  border-color: var(--olive);
+  transform: scale(1.15);
+}
+
+/* --------------------------------------------------------------- Knöpfe */
+
+.ghost-btn,
+.primary-btn {
+  appearance: none;
+  font: inherit;
+  font-weight: 600;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  transition: background .18s var(--ease), color .18s var(--ease), transform .12s var(--ease);
+}
+
+.ghost-btn {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--olive-mid);
+  padding: 0 20px;
+}
+
+.ghost-btn:active { transform: scale(.97); }
+
+@media (hover: hover) {
+  .ghost-btn:hover { background: var(--cream-deep); color: var(--olive); }
+}
+
+.primary-btn {
+  border: 0;
+  background: var(--olive);
+  color: var(--cream);
+  padding: 0 28px;
+}
+
+.primary-btn:active { transform: scale(.97); }
+
+@media (hover: hover) {
+  .primary-btn:hover { background: var(--olive-deep); }
+}
+
+/* ---------------------------------------------------------------- Danke */
+
+.thanks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.thanks__mark {
+  width: clamp(92px, 14vh, 128px);
+  height: clamp(92px, 14vh, 128px);
+  margin-bottom: 10px;
+}
+
+.thanks__ring {
+  stroke: var(--gut-sehr);
+  opacity: .25;
+}
+
+.thanks__check {
+  stroke: var(--gut-sehr);
+  stroke-dasharray: 72;
+  stroke-dashoffset: 72;
+}
+
+.screen--thanks.is-active .thanks__check {
+  animation: draw .5s var(--ease) .12s forwards;
+}
+
+.screen--thanks.is-active .thanks__ring {
+  animation: ring .5s var(--ease) both;
+}
+
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes ring {
+  from { transform: scale(.8); opacity: 0; }
+  to   { transform: scale(1); opacity: .25; }
+}
+.thanks__ring { transform-origin: center; }
+
+.thanks__title {
+  margin: 0;
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -.028em;
+}
+
+.thanks__text {
+  margin: 4px 0 22px;
+  font-size: clamp(.98rem, 1.8vw, 1.15rem);
+  color: var(--olive-mid);
+}
+
+.thanks__countdown {
+  margin: 18px 0 0;
+  font-size: .85rem;
+  color: var(--olive-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------ Statuszeile */
+
+.footer {
+  flex: 0 0 auto;
+  min-height: 22px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.footer__hint {
+  font-size: .8rem;
+  color: var(--olive-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.footer__hint::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--schlecht);
+}
+
+/* --------------------------------------------------------------- Technik */
+
+.admin {
+  position: fixed;
+  inset: 0;
+  background: rgba(35, 37, 15, .55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 40;
+}
+
+.admin[hidden] { display: none; }
+
+.admin__box {
+  background: var(--paper);
+  border-radius: 22px;
+  padding: 28px;
+  width: min(520px, 100%);
+  max-height: 90dvh;
+  overflow: auto;
+  box-shadow: 0 24px 60px rgba(35, 37, 15, .3);
+}
+
+.admin__box h3 {
+  margin: 0 0 18px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+.admin__list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 18px;
+  margin: 0 0 22px;
+  font-size: .9rem;
+}
+
+.admin__list dt { color: var(--olive-soft); }
+.admin__list dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.admin__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.admin__note {
+  margin: 16px 0 0;
+  font-size: .78rem;
+  color: var(--olive-soft);
+}
+
+.admin__note code {
+  font-size: .95em;
+  background: var(--cream);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------- Hochformat / Handy */
+
+@media (max-width: 620px) {
+  :root { --face-size: 56px; }
+
+  .scale {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    max-width: 440px;
+  }
+
+  .rating {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 10px 18px 10px 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    text-align: left;
+  }
+
+  .rating__label { font-size: 1.05rem; }
+
+  .question__foot {
+    grid-template-columns: 1fr auto;
+    row-gap: 10px;
+  }
+
+  .question__foot .ghost-btn { grid-column: 1; }
+  .progress { grid-column: 2; justify-self: end; }
+
+  .question__anon {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+
+  .topbar__logo { height: 38px; }
+}
+
+/* Kleine Tablets im Querformat: Fusszeile nicht erdrücken lassen. */
+@media (max-height: 560px) {
+  .screen { gap: 16px; }
+  .question__hint { margin-top: 8px; }
+  .thanks__text { margin-bottom: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+  .thanks__check { stroke-dashoffset: 0; }
+}
+
+/* ------------------------------------------------------------ Druckseite */
+
+@media print {
+  body { background: #fff; }
+  .admin, .footer { display: none; }
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aushang drucken · Kaffee-Feedback</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="assets/styles.css">
+<link rel="stylesheet" href="assets/qr.css">
+</head>
+<body class="qr-body">
+
+<div class="qr-tool">
+
+  <aside class="qr-panel">
+    <h1>Aushang für den Automaten</h1>
+    <p class="qr-panel__text">
+      Ein Blatt zum Aufhängen neben dem Kaffeeautomaten. Wer kein Tablet
+      erwischt, bewertet mit dem eigenen Handy – gleiche Umfrage, gleiches Sheet.
+    </p>
+
+    <label class="qr-field">
+      <span>Adresse der Feedback-Seite</span>
+      <input type="url" id="url" inputmode="url" spellcheck="false"
+             placeholder="https://kaffee-feedback.netlify.app/">
+    </label>
+
+    <label class="qr-field">
+      <span>Gerät / Standort <em>(optional)</em></span>
+      <input type="text" id="geraet" placeholder="z. B. Kaffeeecke EG">
+    </label>
+
+    <label class="qr-field">
+      <span>Überschrift</span>
+      <input type="text" id="titel" value="Wie war dein Kaffee?">
+    </label>
+
+    <div class="qr-actions">
+      <button class="primary-btn" id="drucken" type="button">Drucken</button>
+      <button class="ghost-btn" id="svg" type="button">Als SVG speichern</button>
+    </div>
+
+    <p class="qr-panel__hint" id="hinweis"></p>
+    <p class="qr-panel__hint">
+      Tipp beim Drucken: Ränder auf «keine» bzw. «minimal» stellen und
+      «Hintergrundgrafiken» aktivieren.
+    </p>
+  </aside>
+
+  <!-- ============================ Der Aushang ============================ -->
+  <div class="sheet-wrap">
+    <div class="sheet" id="aushang">
+      <img class="sheet__logo" src="assets/logo.png" alt="Schellenberg Textiles">
+
+      <h2 class="sheet__title" id="sheet-titel">Wie war dein Kaffee?</h2>
+      <p class="sheet__sub">
+        Unser Test-Kaffeeautomat steht vom 18. bis 25. Januar 2027 bei uns.
+        Sag uns in zwei Klicks, wie er dir gefällt.
+      </p>
+
+      <div class="sheet__faces" id="faces" aria-hidden="true"></div>
+
+      <div class="sheet__qr">
+        <div class="sheet__code" id="code"></div>
+        <div class="sheet__cta">
+          <p class="sheet__cta-title">Code scannen</p>
+          <p class="sheet__cta-text">
+            Handy-Kamera auf den Code halten und antippen.
+            Dauert keine 15 Sekunden.
+          </p>
+          <p class="sheet__url" id="sheet-url"></p>
+        </div>
+      </div>
+
+      <p class="sheet__foot">
+        Komplett anonym · keine Namen, keine Anmeldung ·
+        Fragen? Claudia Schüpbach-Germann
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<script src="assets/vendor/qrcode.min.js"></script>
+<script src="assets/qr.js"></script>
+</body>
+</html>
