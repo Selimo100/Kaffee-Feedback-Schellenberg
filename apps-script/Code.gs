@@ -20,6 +20,7 @@ var KOPFZEILE = [
   'Wochentag',
   'Geschmack',
   'Funktionalität',
+  'Kommentar',
   'Gerät',
   'Quelle',
   'ID'
@@ -63,6 +64,7 @@ function doPost(e) {
       wochentag(zeit),
       geschmack,
       funktion,
+      kommentarKuerzen(daten.kommentar),
       String(daten.geraet || ''),
       String(daten.quelle || 'kiosk'),
       id
@@ -100,6 +102,12 @@ function pruefeNote(wert) {
   return (zahl >= 1 && zahl <= 5) ? zahl : null;
 }
 
+/** Freitext ist freiwillig – leer, zu lang oder gar kein Text ist alles ok. */
+function kommentarKuerzen(roh) {
+  if (roh === null || roh === undefined) return '';
+  return String(roh).trim().slice(0, 500);
+}
+
 function zeitstempel(roh) {
   if (roh) {
     var d = new Date(roh);
@@ -121,7 +129,7 @@ function bereitsVorhanden(blatt, id) {
   /* Nur die letzten 200 Zeilen prüfen – mehr braucht es für Retries nie. */
   var start = Math.max(2, letzte - 199);
   var anzahl = letzte - start + 1;
-  var spalte = blatt.getRange(start, 8, anzahl, 1).getValues();
+  var spalte = blatt.getRange(start, 9, anzahl, 1).getValues();
   for (var i = 0; i < spalte.length; i++) {
     if (String(spalte[i][0]) === id) return true;
   }
@@ -137,10 +145,30 @@ function einrichten() {
   datei.setSpreadsheetTimeZone(ZEITZONE);
   blattAntworten();
   dashboardAufbauen();
+  leeresStandardblattEntfernen();
   datei.setActiveSheet(datei.getSheetByName(BLATT_DASHBOARD));
   SpreadsheetApp.getActive().toast(
-    'Tabellenblätter sind bereit. Jetzt die Web-App bereitstellen.',
+    'Fertig. Links unten die Reiter «Dashboard» und «Antworten».',
     'Kaffee-Feedback', 8);
+}
+
+/**
+ * Entfernt das leere Standardblatt («Tabellenblatt1» / «Sheet1»), das Google
+ * bei jedem neuen Spreadsheet anlegt. Sonst landet man beim Öffnen auf einer
+ * leeren Seite und denkt, es sei nichts da.
+ * Gelöscht wird nur, wenn das Blatt wirklich leer ist.
+ */
+function leeresStandardblattEntfernen() {
+  var datei = SpreadsheetApp.getActiveSpreadsheet();
+  var standardNamen = ['Tabellenblatt1', 'Sheet1', 'Blatt1', 'Foglio1', 'Feuille 1'];
+
+  datei.getSheets().forEach(function (blatt) {
+    var name = blatt.getName();
+    if (standardNamen.indexOf(name) === -1) return;
+    if (blatt.getLastRow() !== 0 || blatt.getLastColumn() !== 0) return;
+    if (datei.getSheets().length <= 1) return;
+    datei.deleteSheet(blatt);
+  });
 }
 
 function blattAntworten() {
@@ -151,22 +179,44 @@ function blattAntworten() {
     blatt = datei.insertSheet(BLATT_ANTWORTEN, 0);
   }
 
-  if (blatt.getLastRow() === 0) {
-    blatt.getRange(1, 1, 1, KOPFZEILE.length).setValues([KOPFZEILE]);
-    blatt.getRange(1, 1, 1, KOPFZEILE.length)
-      .setFontWeight('bold')
-      .setBackground('#35381c')
-      .setFontColor('#f4f1e7');
-    blatt.setFrozenRows(1);
-    blatt.getRange('A:A').setNumberFormat('dd.MM.yyyy HH:mm');
-    blatt.setColumnWidth(1, 150);
-    blatt.setColumnWidth(2, 95);
-    blatt.setColumnWidth(3, 105);
-    blatt.setColumnWidth(6, 140);
-    blatt.setColumnWidth(8, 250);
+  kopfzeileSicherstellen(blatt);
+  return blatt;
+}
+
+/**
+ * Legt die Kopfzeile an – und rüstet ein Blatt aus einer früheren Fassung
+ * nach, dem die Spalte «Kommentar» noch fehlt. Bestehende Zeilen rutschen
+ * dabei korrekt mit, es geht nichts verloren.
+ */
+function kopfzeileSicherstellen(blatt) {
+  var breite = Math.max(blatt.getLastColumn(), 1);
+  var ist = blatt.getRange(1, 1, 1, breite).getValues()[0];
+
+  /* Nachrüsten: «Kommentar» gehört zwischen «Funktionalität» und «Gerät». */
+  if (ist[0] === 'Zeitstempel' && ist.indexOf('Kommentar') === -1) {
+    blatt.insertColumnAfter(5);
   }
 
-  return blatt;
+  if (blatt.getMaxColumns() < KOPFZEILE.length) {
+    blatt.insertColumnsAfter(blatt.getMaxColumns(),
+                             KOPFZEILE.length - blatt.getMaxColumns());
+  }
+
+  blatt.getRange(1, 1, 1, KOPFZEILE.length)
+    .setValues([KOPFZEILE])
+    .setFontWeight('bold')
+    .setBackground('#35381c')
+    .setFontColor('#f4f1e7');
+
+  blatt.setFrozenRows(1);
+  blatt.getRange('A:A').setNumberFormat('dd.MM.yyyy HH:mm');
+  blatt.setColumnWidth(1, 150);   // Zeitstempel
+  blatt.setColumnWidth(2, 95);    // Datum
+  blatt.setColumnWidth(3, 105);   // Wochentag
+  blatt.setColumnWidth(6, 420);   // Kommentar
+  blatt.setColumnWidth(7, 140);   // Gerät
+  blatt.setColumnWidth(9, 250);   // ID
+  blatt.getRange('F2:F').setWrap(true).setVerticalAlignment('top');
 }
 
 function dashboardAufbauen() {
@@ -179,8 +229,8 @@ function dashboardAufbauen() {
   if (d.getMaxColumns() < 10) {
     d.insertColumnsAfter(d.getMaxColumns(), 10 - d.getMaxColumns());
   }
-  if (d.getMaxRows() < 60) {
-    d.insertRowsAfter(d.getMaxRows(), 60 - d.getMaxRows());
+  if (d.getMaxRows() < 100) {
+    d.insertRowsAfter(d.getMaxRows(), 100 - d.getMaxRows());
   }
 
   /* Sauber aufräumen: Inhalte, Formate, Verbindungen und alte Diagramme. */
@@ -192,7 +242,7 @@ function dashboardAufbauen() {
   /* Eine Seite soll wie ein Blatt Papier wirken: keine Gitternetzlinien,
      weisser Grund, schmale Randspalte links. */
   d.setHiddenGridlines(true);
-  d.getRange('A1:J60').setBackground('#ffffff').setFontFamily('Arial')
+  d.getRange('A1:J100').setBackground('#ffffff').setFontFamily('Arial')
     .setFontColor('#35381c').setVerticalAlignment('middle');
 
   d.setColumnWidth(1, 28);                                  // Rand
@@ -208,12 +258,14 @@ function dashboardAufbauen() {
     .setFontSize(22).setFontWeight('bold');
   d.setRowHeight(2, 38);
 
+  /* Kein fester Zeitraum: Der Kopf zeigt, was tatsächlich erfasst wurde. */
   d.getRange('B3:I3').merge()
     .setFormula('=IF(COUNT(' + A + '!D2:D)=0,' +
-      '"Teststellung 18. – 25. Januar 2027   ·   noch keine Antworten",' +
-      'IFERROR("Teststellung 18. – 25. Januar 2027   ·   letzte Antwort: "' +
-      '&TEXT(MAX(' + A + '!A2:A),"dd.MM.yyyy, HH:mm")&" Uhr",' +
-      '"Teststellung 18. – 25. Januar 2027"))')
+      '"Teststellung   ·   noch keine Antworten",' +
+      'IFERROR("Erfasst vom "&TEXT(MIN(' + A + '!A2:A),"dd.MM.yyyy")&' +
+      '" bis "&TEXT(MAX(' + A + '!A2:A),"dd.MM.yyyy")&' +
+      '"   ·   letzte Antwort: "&TEXT(MAX(' + A + '!A2:A),"dd.MM.yyyy, HH:mm")&" Uhr",' +
+      '"Teststellung"))')
     .setFontSize(11).setFontColor('#8a8d74');
   d.setRowHeight(3, 24);
 
@@ -332,18 +384,18 @@ function dashboardAufbauen() {
 
   /* ============================================== Verlauf pro Tag ===== */
 
-  d.getRange('B21:I21').merge()
+  d.getRange('B25:I25').merge()
     .setValue('Verlauf pro Tag')
     .setFontSize(14).setFontWeight('bold');
-  d.setRowHeight(21, 30);
+  d.setRowHeight(25, 30);
 
-  d.getRange('B22:E22')
+  d.getRange('B26:E26')
     .setValues([['Datum', 'Bewertungen', 'Ø Geschmack', 'Ø Bedienung']])
     .setFontWeight('bold').setFontSize(10).setFontColor('#5c6042')
     .setBorder(null, null, true, null, null, null,
                '#d6d2c2', SpreadsheetApp.BorderStyle.SOLID);
 
-  d.getRange('B23').setFormula(
+  d.getRange('B27').setFormula(
     '=IFERROR(QUERY({' +
       'ARRAYFORMULA(INT(FILTER(' + A + '!A2:A,' + A + '!A2:A<>""))),' +
       'FILTER(' + A + '!D2:E,' + A + '!A2:A<>"")' +
@@ -352,22 +404,43 @@ function dashboardAufbauen() {
        'label Col1 \'\', count(Col2) \'\', avg(Col2) \'\', avg(Col3) \'\'",0),' +
     '"Noch keine Bewertungen")');
 
-  d.getRange('B23:B40').setNumberFormat('ddd, dd.MM.yyyy');
-  d.getRange('C23:C40').setHorizontalAlignment('center').setNumberFormat('0');
-  d.getRange('D23:E40').setHorizontalAlignment('center').setNumberFormat('0.0');
+  d.getRange('B27:B46').setNumberFormat('ddd, dd.MM.yyyy');
+  d.getRange('C27:C46').setHorizontalAlignment('center').setNumberFormat('0');
+  d.getRange('D27:E46').setHorizontalAlignment('center').setNumberFormat('0.0');
 
   /* Farbskala auf den Durchschnitten: rot = schlecht, grün = gut. */
   var regel = SpreadsheetApp.newConditionalFormatRule()
     .setGradientMinpointWithValue('#f3a39b', SpreadsheetApp.InterpolationType.NUMBER, '1')
     .setGradientMidpointWithValue('#f7e2a1', SpreadsheetApp.InterpolationType.NUMBER, '3')
     .setGradientMaxpointWithValue('#b4dca8', SpreadsheetApp.InterpolationType.NUMBER, '5')
-    .setRanges([d.getRange('D23:E40')])
+    .setRanges([d.getRange('D27:E46')])
     .build();
   d.setConditionalFormatRules([regel]);
 
+  /* ================================================== Kommentare ====== */
+
+  d.getRange('B49:I49').merge()
+    .setValue('Was wurde geschrieben?')
+    .setFontSize(14).setFontWeight('bold');
+  d.setRowHeight(49, 30);
+
+  d.getRange('B50:C50')
+    .setValues([['Wann', 'Kommentar (freiwillig abgegeben)']])
+    .setFontWeight('bold').setFontSize(10).setFontColor('#5c6042')
+    .setBorder(null, null, true, null, null, null,
+               '#d6d2c2', SpreadsheetApp.BorderStyle.SOLID);
+
+  /* Neueste zuerst – so sieht man beim Öffnen sofort das Aktuellste. */
+  d.getRange('B51').setFormula(
+    '=IFERROR(SORT(FILTER({' + A + '!A2:A,' + A + '!F2:F},' +
+    ' ' + A + '!F2:F<>""),1,FALSE),"Noch keine Kommentare")');
+
+  d.getRange('B51:B95').setNumberFormat('dd.MM.yyyy, HH:mm');
+  d.getRange('C51:C95').setVerticalAlignment('middle');
+
   /* ==================================================== Fusszeile ===== */
 
-  d.getRange('B42:I42').merge()
+  d.getRange('B97:I97').merge()
     .setValue('Diese Seite rechnet sich selbst aus – einfach offen lassen oder ' +
               'neu laden. Alle einzelnen Antworten stehen im Blatt «' +
               BLATT_ANTWORTEN + '».')
@@ -383,7 +456,7 @@ function dashboardAufbauen() {
   datei.moveActiveSheet(1);
 
   if (d.getMaxColumns() > 10) d.deleteColumns(11, d.getMaxColumns() - 10);
-  if (d.getMaxRows() > 60) d.deleteRows(61, d.getMaxRows() - 60);
+  if (d.getMaxRows() > 100) d.deleteRows(101, d.getMaxRows() - 100);
 }
 
 /* ========================================================================
@@ -407,6 +480,7 @@ function testantwortEinfuegen() {
     wochentag(jetzt),
     Math.ceil(Math.random() * 5),
     Math.ceil(Math.random() * 5),
+    'Testkommentar – kann gelöscht werden',
     'Testgerät',
     'test',
     'test-' + jetzt.getTime()
@@ -419,7 +493,7 @@ function testantwortenLoeschen() {
   var letzte = blatt.getLastRow();
   if (letzte < 2) return;
 
-  var werte = blatt.getRange(2, 7, letzte - 1, 1).getValues();
+  var werte = blatt.getRange(2, 8, letzte - 1, 1).getValues();
   var geloescht = 0;
 
   for (var i = werte.length - 1; i >= 0; i--) {

@@ -18,6 +18,14 @@ window.KAFFEE_CONFIG = {
      Kann auch per URL gesetzt werden:  ...?geraet=Kaffeeecke%20EG  */
   geraet: '',
 
+  /* Text oben links neben dem Logo.
+     «zusatz» bleibt leer = zweite Zeile wird ausgeblendet. Wer einen
+     Zeitraum anzeigen will, trägt ihn hier ein, z. B. '18. – 25. Januar'. */
+  kopf: {
+    titel: 'Teststellung Kaffeeautomat',
+    zusatz: ''
+  },
+
   /* Sekunden, die der Danke-Screen stehen bleibt, bevor es von vorne losgeht. */
   dankeSekunden: 5,
 
@@ -34,6 +42,21 @@ window.KAFFEE_CONFIG = {
       hinweis: 'Auswahl, Display, Nachfüllen, Reinigung.'
     }
   ],
+
+  /* Freiwilliger Freitext als dritter Schritt.
+     Auf false setzen, wenn nur die beiden Noten gefragt sein sollen. */
+  kommentar: {
+    aktiv: true,
+    titel: 'Möchtest du uns noch etwas sagen?',
+    hinweis: 'Ein Satz genügt – oder überspringen.',
+    platzhalter: 'z. B. «Espresso zu bitter» oder «Display reagiert träge»',
+    maxLaenge: 500,
+
+    /* Damit das Tablet nicht hängen bleibt, wenn jemand mit dem Kaffee
+       davongeht: nach so vielen Sekunden ohne Eingabe wird ohne Text
+       abgeschickt. 0 schaltet die Automatik aus. */
+    abbruchSekunden: 40
+  },
 
   /* Beschriftung der fünf Stufen, von 5 (sehr gut) bis 1 (schlecht). */
   stufen: [

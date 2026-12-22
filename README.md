@@ -1,7 +1,8 @@
 # Kaffee-Feedback · Schellenberg Textiles
 
-Ein Tablet-Formular für die Teststellung des Kaffeeautomaten
-(**18. – 25. Januar 2027**). Zwei Fragen, fünf Gesichter, zwei Tipper – fertig.
+Ein Tablet-Formular für die Teststellung des Kaffeeautomaten.
+Zwei Fragen, fünf Gesichter, zwei Tipper – fertig. Wer mag, schreibt noch
+einen Satz dazu.
 Die Antworten landen direkt in einem Google Sheet, in dem Claudia, Philipp und
 Alexandria jederzeit nachschauen können.
 
@@ -11,6 +12,9 @@ Tablet beim Automaten  ──►  Google Apps Script  ──►  Google Sheet
 ```
 
 * **Geschmack** und **Funktionalität**, je 1–5 (Smiley-Skala)
+* **Freiwilliger Freitext** als dritter Schritt – überspringbar, und wenn
+  jemand mit dem Kaffee davonläuft, schickt das Tablet nach 40 Sekunden
+  von selbst ab
 * **Komplett anonym** – keine Namen, keine Anmeldung, kein Login
 * Funktioniert auch bei **wackligem WLAN**: Antworten werden zwischengespeichert
   und automatisch nachgeliefert
@@ -143,7 +147,7 @@ sich auch eine Testantwort senden. Für Mitarbeitende ist das unsichtbar.
 ## Aushang mit QR-Code
 
 `https://…netlify.app/qr.html` im Browser öffnen, die echte Netlify-Adresse
-eintragen, optional Standort und Überschrift anpassen, **Drucken**.
+eintragen, optional Standort, Überschrift und Untertitel anpassen, **Drucken**.
 Ergibt ein A4-Blatt zum Aufhängen neben dem Automaten – wer kein Tablet
 erwischt, bewertet vom Handy aus, dieselbe Umfrage, dasselbe Sheet.
 
@@ -153,9 +157,11 @@ erwischt, bewertet vom Handy aus, dieselbe Umfrage, dasselbe Sheet.
 
 Im Sheet, Blatt **Dashboard** (aktualisiert sich von selbst):
 
-* Anzahl Antworten, Ø Geschmack, Ø Funktionalität, letzte Antwort
-* Verteilung über die fünf Stufen, als Balken
-* Verlauf pro Tag
+* Drei grosse Kennzahlen: Anzahl, Ø Geschmack, Ø Bedienung
+* Ein Satz in Klartext, der die Zahlen selbst erklärt
+* Verteilung über die fünf Stufen, als Balkendiagramm
+* Verlauf pro Tag, Durchschnitte grün/gelb/rot eingefärbt
+* **Alle Freitexte**, neueste zuerst
 
 Für die Lieferantendiskussion reichen meist die Durchschnitte plus die
 Tagesverteilung. Die Rohdaten im Blatt **Antworten** lassen sich jederzeit nach
@@ -165,11 +171,24 @@ Excel exportieren (*Datei → Herunterladen*).
 
 ## Texte ändern
 
-Alles Sichtbare steht in `assets/config.js`: Fragen, Hinweise, Beschriftung der
-fünf Stufen, Dauer des Danke-Bildschirms. Datei ändern, neu auf Netlify laden,
-fertig. Wer eine dritte Frage ergänzen will, hängt einen Eintrag an `fragen` an
-und fügt im Sheet eine Spalte hinzu – dann muss aber auch `Code.gs` angepasst
-werden.
+Alles Sichtbare steht in `assets/config.js`: Kopfzeile, Fragen, Hinweise,
+Beschriftung der fünf Stufen, Texte des Freitext-Schritts, Dauer des
+Danke-Bildschirms. Datei ändern, pushen, fertig.
+
+Ein paar nützliche Stellschrauben:
+
+| Einstellung | Wirkung |
+|---|---|
+| `kopf.zusatz` | Zweite Zeile oben links, z. B. ein Zeitraum. Leer = ausgeblendet |
+| `kommentar.aktiv: false` | Freitext-Schritt komplett weglassen |
+| `kommentar.abbruchSekunden` | Wartezeit, bis das Tablet ohne Text abschickt. `0` = nie |
+| `kommentar.maxLaenge` | Maximale Zeichenzahl (Standard 500) |
+| `dankeSekunden` | Wie lange der Danke-Bildschirm stehen bleibt |
+
+Es ist **kein Zeitraum fest eingebaut** – weder in der App noch im Dashboard
+noch auf dem Aushang. Das Dashboard zeigt einfach den Zeitraum an, in dem
+tatsächlich Antworten eingegangen sind. Das Tool lässt sich damit auch für die
+nächste Teststellung wiederverwenden.
 
 ---
 

@@ -1,6 +1,6 @@
 /* =========================================================================
    Kaffee-Feedback · Schellenberg Textiles
-   Zwei Fragen, fünf Gesichter, ab ins Google Sheet.
+   Zwei Fragen, fünf Gesichter, ein freiwilliger Satz – ab ins Google Sheet.
    Keine Abhängigkeiten, kein Build-Schritt.
    ========================================================================= */
 
@@ -20,6 +20,13 @@
   var dankeMs  = (Number(CFG.dankeSekunden) || 5) * 1000;
   var fragen   = CFG.fragen || [];
   var stufen   = CFG.stufen || [];
+  var kommentarCfg = CFG.kommentar || {};
+  var kommentarAn  = kommentarCfg.aktiv !== false;
+  var maxLaenge    = Number(kommentarCfg.maxLaenge) || 500;
+  var abbruchMs    = (Number(kommentarCfg.abbruchSekunden) || 0) * 1000;
+
+  /* Wie viele Schritte hat der Ablauf insgesamt? */
+  var schritte = fragen.length + (kommentarAn ? 1 : 0);
 
   var el = {
     app:        document.getElementById('app'),
@@ -33,6 +40,15 @@
     countdown:  document.getElementById('countdown'),
     dankeText:  document.getElementById('danke-text'),
     statusHint: document.getElementById('status-hinweis'),
+    bottombar:  document.getElementById('bottombar'),
+    progress:   document.getElementById('progress'),
+    kopfTitel:  document.getElementById('kopf-titel'),
+    kopfZusatz: document.getElementById('kopf-zusatz'),
+    kTitel:     document.getElementById('kommentar-titel'),
+    kHinweis:   document.getElementById('kommentar-hinweis'),
+    kSchritt:   document.getElementById('kommentar-schritt'),
+    kFeld:      document.getElementById('kommentar-feld'),
+    kRest:      document.getElementById('kommentar-rest'),
     logo:       document.getElementById('logo'),
     admin:      document.getElementById('admin')
   };
@@ -115,20 +131,32 @@
     );
   }
 
+  /* Die Fortschrittspunkte hängen von der Zahl der Schritte ab. */
+  function punkteAufbauen() {
+    el.progress.innerHTML = '';
+    for (var i = 1; i <= schritte; i++) {
+      var punkt = document.createElement('span');
+      punkt.className = 'progress__dot';
+      punkt.dataset.dot = String(i);
+      el.progress.appendChild(punkt);
+    }
+  }
+
+  function fortschritt(nr) {
+    Array.prototype.forEach.call(el.progress.children, function (punkt) {
+      punkt.classList.toggle('is-on', Number(punkt.dataset.dot) <= nr);
+    });
+  }
+
   function frageZeigen(i) {
     index = i;
     var frage = fragen[i];
     el.titel.textContent = frage.titel;
     el.hint.textContent = frage.hinweis;
-    el.schritt.textContent = 'Frage ' + (i + 1) + ' von ' + fragen.length;
+    el.schritt.textContent = 'Frage ' + (i + 1) + ' von ' + schritte;
     el.zurueck.hidden = i === 0;
-
-    Array.prototype.forEach.call(
-      document.querySelectorAll('.progress__dot'),
-      function (dot) {
-        dot.classList.toggle('is-on', Number(dot.dataset.dot) <= i + 1);
-      }
-    );
+    el.bottombar.hidden = false;
+    fortschritt(i + 1);
 
     el.scale.classList.remove('is-locked');
     Array.prototype.forEach.call(el.scale.children, function (btn) {
@@ -149,25 +177,84 @@
     btn.setAttribute('aria-checked', 'true');
     vibrieren(12);
 
-    nach(420, function () {
-      if (index + 1 < fragen.length) {
-        frageZeigen(index + 1);
-      } else {
-        absenden();
-      }
-    });
+    nach(420, weiter);
+  }
+
+  function weiter() {
+    if (index + 1 < fragen.length) {
+      frageZeigen(index + 1);
+    } else if (kommentarAn) {
+      kommentarZeigen();
+    } else {
+      absenden('');
+    }
+  }
+
+  /* ------------------------------------------------- Schritt 3: Freitext */
+
+  var abbruchTimer = null;
+
+  function kommentarZeigen() {
+    index = fragen.length;
+    el.zurueck.hidden = false;
+    el.bottombar.hidden = false;
+    fortschritt(schritte);
+    el.kSchritt.textContent =
+      'Frage ' + schritte + ' von ' + schritte + ' · freiwillig';
+    restAktualisieren();
+    screenZeigen('kommentar');
+
+    /* Nicht automatisch fokussieren: sonst springt auf dem Tablet sofort die
+       Tastatur hoch und verdeckt alles, auch wenn jemand nur überspringen
+       will. Erst beim Antippen des Feldes. */
+    abbruchPlanen();
+  }
+
+  /* Wer das Tablet stehen lässt, soll den Kiosk nicht blockieren. */
+  function abbruchPlanen() {
+    abbruchAbbrechen();
+    if (!abbruchMs) return;
+    abbruchTimer = setTimeout(function () {
+      absenden(el.kFeld.value);
+    }, abbruchMs);
+  }
+
+  function abbruchAbbrechen() {
+    if (abbruchTimer) {
+      clearTimeout(abbruchTimer);
+      abbruchTimer = null;
+    }
+  }
+
+  function restAktualisieren() {
+    el.kRest.textContent = String(maxLaenge - el.kFeld.value.length);
   }
 
   function zurueck() {
-    if (index === 0) return;
     timersStoppen();
+    abbruchAbbrechen();
+
+    if (index === fragen.length) {        // vom Freitext zurück zur letzten Frage
+      el.kFeld.value = '';
+      restAktualisieren();
+      frageZeigen(fragen.length - 1);
+      return;
+    }
+
+    if (index === 0) return;
     delete antworten[fragen[index].schluessel];
     frageZeigen(index - 1);
   }
 
-  function absenden() {
+  /* ------------------------------------------------------------ Absenden */
+
+  function absenden(kommentar) {
+    abbruchAbbrechen();
+    timersStoppen();
+
     var eintrag = {
       zeitstempel: new Date().toISOString(),
+      kommentar: String(kommentar || '').trim().slice(0, maxLaenge),
       geraet: geraet,
       quelle: 'kiosk',
       id: zufallsId()
@@ -176,7 +263,7 @@
 
     einreihen(eintrag);
     zaehlerErhoehen();
-    dankeZeigen();
+    dankeZeigen(!!eintrag.kommentar);
 
     /* Erst nach dem Sendeversuch wissen wir, ob etwas liegen geblieben ist. */
     flush().then(function () {
@@ -187,9 +274,12 @@
     });
   }
 
-  function dankeZeigen() {
+  function dankeZeigen(mitKommentar) {
     screenZeigen('danke');
-    el.dankeText.textContent = 'Deine Bewertung ist gespeichert.';
+    el.bottombar.hidden = true;
+    el.dankeText.textContent = mitKommentar
+      ? 'Bewertung und Kommentar sind gespeichert.'
+      : 'Deine Bewertung ist gespeichert.';
 
     var rest = Math.round(dankeMs / 1000);
     el.countdown.textContent = String(rest);
@@ -206,7 +296,10 @@
 
   function neustart() {
     timersStoppen();
+    abbruchAbbrechen();
     antworten = {};
+    el.kFeld.value = '';
+    restAktualisieren();
     frageZeigen(0);
   }
 
@@ -372,12 +465,53 @@
     }
   }
 
+  /* Kopfzeile: kein fest eingebauter Zeitraum, alles aus der Konfiguration. */
+  function kopfSetzen() {
+    var kopf = CFG.kopf || {};
+    if (el.kopfTitel && kopf.titel) el.kopfTitel.textContent = kopf.titel;
+    if (!el.kopfZusatz) return;
+
+    var zusatz = (kopf.zusatz || '').trim();
+    el.kopfZusatz.textContent = zusatz;
+    el.kopfZusatz.hidden = !zusatz;
+  }
+
+  /* --------------------------------------------- Freitext vorbereiten */
+
+  function kommentarVorbereiten() {
+    if (!kommentarAn) {
+      document.querySelector('[data-screen="kommentar"]').remove();
+      return;
+    }
+
+    if (kommentarCfg.titel)       el.kTitel.textContent = kommentarCfg.titel;
+    if (kommentarCfg.hinweis)     el.kHinweis.textContent = kommentarCfg.hinweis;
+    if (kommentarCfg.platzhalter) el.kFeld.placeholder = kommentarCfg.platzhalter;
+    el.kFeld.maxLength = maxLaenge;
+    restAktualisieren();
+
+    el.kFeld.addEventListener('input', function () {
+      restAktualisieren();
+      abbruchPlanen();          // Tippen verlängert die Bedenkzeit
+    });
+    el.kFeld.addEventListener('focus', abbruchPlanen);
+
+    document.getElementById('kommentar-senden')
+      .addEventListener('click', function () { absenden(el.kFeld.value); });
+
+    document.getElementById('kommentar-skip')
+      .addEventListener('click', function () { absenden(''); });
+  }
+
   /* ------------------------------------------------------------- Starten */
 
   function start() {
     if (kiosk) document.body.classList.add('kiosk');
 
+    kopfSetzen();
     skalaAufbauen();
+    punkteAufbauen();
+    kommentarVorbereiten();
     frageZeigen(0);
     statusAktualisieren();
     flush();

@@ -18,9 +18,11 @@
   var elUrl     = document.getElementById('url');
   var elGeraet  = document.getElementById('geraet');
   var elTitel   = document.getElementById('titel');
+  var elUnter   = document.getElementById('untertitel');
   var elCode    = document.getElementById('code');
   var elSheetUrl= document.getElementById('sheet-url');
   var elTitelOut= document.getElementById('sheet-titel');
+  var elUnterOut= document.getElementById('sheet-sub');
   var elHinweis = document.getElementById('hinweis');
 
   /* ------------------------------------------------------------ Gesichter */
@@ -86,6 +88,7 @@
     var ziel = zielUrl();
 
     elTitelOut.textContent = elTitel.value || 'Wie war dein Kaffee?';
+    elUnterOut.textContent = elUnter.value;
 
     if (!ziel) {
       elCode.innerHTML = '';
@@ -105,7 +108,8 @@
   function merken(ziel) {
     try {
       localStorage.setItem('kaffee-feedback.aushang', JSON.stringify({
-        url: elUrl.value, geraet: elGeraet.value, titel: elTitel.value
+        url: elUrl.value, geraet: elGeraet.value,
+        titel: elTitel.value, untertitel: elUnter.value
       }));
     } catch (e) { /* egal */ }
   }
@@ -119,6 +123,7 @@
     elUrl.value = gespeichert.url || new URL('./', location.href).href;
     elGeraet.value = gespeichert.geraet || '';
     if (gespeichert.titel) elTitel.value = gespeichert.titel;
+    if (gespeichert.untertitel) elUnter.value = gespeichert.untertitel;
 
     /* Auf dem lokalen Rechner ist die Adresse noch nicht die echte –
        darauf hinweisen, damit niemand einen localhost-QR aufhängt. */
@@ -145,7 +150,7 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
 
-  [elUrl, elGeraet, elTitel].forEach(function (feld) {
+  [elUrl, elGeraet, elTitel, elUnter].forEach(function (feld) {
     feld.addEventListener('input', aktualisieren);
   });
 

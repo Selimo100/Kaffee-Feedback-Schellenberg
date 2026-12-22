@@ -251,9 +251,60 @@ body.kiosk {
   100% { transform: scale(1); }
 }
 
+/* ------------------------------------------------------- Freitextfeld */
+
+.kommentar {
+  width: min(92vw, 680px);
+}
+
+.kommentar__feld {
+  width: 100%;
+  font: inherit;
+  font-size: clamp(1rem, 1.9vw, 1.2rem);
+  line-height: 1.5;
+  color: var(--olive);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 18px 20px;
+  resize: none;
+  text-align: left;
+  transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
+}
+
+.kommentar__feld::placeholder {
+  color: var(--olive-soft);
+}
+
+.kommentar__feld:focus {
+  outline: none;
+  border-color: var(--olive-mid);
+  box-shadow: 0 0 0 3px rgba(53, 56, 28, .1);
+}
+
+.kommentar__zaehler {
+  margin: 8px 2px 0;
+  font-size: .78rem;
+  color: var(--olive-soft);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.kommentar__aktionen {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.kommentar__aktionen .primary-btn,
+.kommentar__aktionen .ghost-btn {
+  min-width: 170px;
+}
+
 /* ------------------------------------------------------------ Fusszeile */
 
-.question__foot {
+.bottombar {
   position: absolute;
   left: 0;
   right: 0;
@@ -264,7 +315,9 @@ body.kiosk {
   gap: 16px;
 }
 
-.question__foot .ghost-btn {
+.bottombar[hidden] { display: none !important; }
+
+.bottombar .ghost-btn {
   grid-column: 1;
   justify-self: start;
 }
@@ -276,7 +329,7 @@ body.kiosk {
   justify-self: center;
 }
 
-.question__anon {
+.bottombar__anon {
   grid-column: 3;
   justify-self: end;
   font-size: .82rem;
@@ -518,18 +571,22 @@ body.kiosk {
 
   .rating__label { font-size: 1.05rem; }
 
-  .question__foot {
+  .bottombar {
     grid-template-columns: 1fr auto;
     row-gap: 10px;
   }
 
-  .question__foot .ghost-btn { grid-column: 1; }
+  .bottombar .ghost-btn { grid-column: 1; }
   .progress { grid-column: 2; justify-self: end; }
 
-  .question__anon {
+  .bottombar__anon {
     grid-column: 1 / -1;
     justify-self: center;
   }
+
+  .kommentar__aktionen { width: 100%; }
+  .kommentar__aktionen .primary-btn,
+  .kommentar__aktionen .ghost-btn { flex: 1 1 140px; min-width: 0; }
 
   .topbar__logo { height: 38px; }
 }
